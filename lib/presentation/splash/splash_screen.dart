@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../presentation/screens/form_builder_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../screens/my_forms_screen.dart';
 import 'get_started_screen.dart';
+import '../../auth/login_screen.dart';
+import '../../service/auth_service.dart';
+import '../../service/session_service.dart';
+import '../home_entry.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -21,20 +23,39 @@ class _SplashScreenState extends State<SplashScreen>
   //if not logged in then navigate to login screen
   // check is user is logged in or not
   void _checkLoginStatus() async {
+    // final prefs = await SharedPreferences.getInstance();
+    // final userMail = prefs.getString('user_mail');
+    // final userId = prefs.getString('user_id');
+    // final bool isFirstLaunch = prefs.getBool('first_launch') ?? true;
+    //
+    // // Wait for splash duration
+    // await Future.delayed(Duration(milliseconds: 2800));
+    //
+    // if (!mounted) return;
+    //
+    // // Determine target screen
+    // Widget targetScreen = ( (userMail != null && userMail.isNotEmpty && userId != null) || isFirstLaunch == false)
+    //     ? MyFormsScreen(userId: userId ?? '')
+    //     : GetStartedScreen();
     final prefs = await SharedPreferences.getInstance();
-    final userMail = prefs.getString('user_mail');
-    final userId = prefs.getString('user_id');
     final bool isFirstLaunch = prefs.getBool('first_launch') ?? true;
 
-    // Wait for splash duration
+    var session = await SessionService.load();
+    if (session != null) {
+      // get the latest role and rights; keep the saved ones if offline
+      try {
+        await AuthService.refresh(silent: true).timeout(const Duration(seconds: 5));
+      } catch (_) {}
+      session = SessionService.current; // null if the server said the login is no longer valid
+    }
+
     await Future.delayed(Duration(milliseconds: 2800));
 
     if (!mounted) return;
 
-    // Determine target screen
-    Widget targetScreen = ( (userMail != null && userMail.isNotEmpty && userId != null) || isFirstLaunch == false)
-        ? MyFormsScreen(userId: userId ?? '')
-        : GetStartedScreen();
+    Widget targetScreen = session != null
+        ? buildHome(session)
+        : (isFirstLaunch ? GetStartedScreen() : LoginScreen());
 
     // Navigate with Fade Animation
     Navigator.of(context).pushReplacement(

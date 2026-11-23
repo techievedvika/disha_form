@@ -51,6 +51,15 @@ class ClearWidgetsEvent extends FormBuilderEvent {
   const ClearWidgetsEvent();
 }
 
+/// Replaces all widgets on the canvas (used when opening a saved form).
+class SetWidgetsEvent extends FormBuilderEvent {
+  final List<FormWidgetModel> widgets;
+  const SetWidgetsEvent(this.widgets);
+
+  @override
+  List<Object?> get props => [widgets];
+}
+
 /// Loads an existing form into the builder for editing.
 class LoadFormEvent extends FormBuilderEvent {
   final String formId;

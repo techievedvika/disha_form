@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/app_colors.dart';
-import '../presentation/screens/my_forms_screen.dart';
-import 'login_api_service.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
+// import '../presentation/screens/my_forms_screen.dart';
+// import 'login_api_service.dart';
+
+import '../presentation/home_entry.dart';
+import '../service/api_client.dart';
+import '../service/auth_service.dart';
+import 'check_email_screen.dart';
+import 'register_type_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -13,7 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final UserLoginApiService apiService = UserLoginApiService();
+  // final UserLoginApiService apiService = UserLoginApiService();
 
   String errorMessage = '';
   bool isPasswordVisible = false;
@@ -51,6 +57,54 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
 
+  // void _login() async {
+  //   final email = emailController.text.trim();
+  //   final password = passwordController.text;
+  //
+  //   if (email.isEmpty || password.isEmpty) {
+  //     setState(() => errorMessage = "Please fill in all fields");
+  //     return;
+  //   }
+  //
+  //   setState(() {
+  //     isLoading = true;
+  //     errorMessage = '';
+  //   });
+  //
+  //   final response = await apiService.login(email, password);
+  //   print("This is the API response : $response");
+  //
+  //   setState(() => isLoading = false);
+  //
+  //
+  //   if (response["status"] == true) {
+  //     final prefs = await SharedPreferences.getInstance();
+  //
+  //     // Save email
+  //     await prefs.setString('user_mail', email);
+  //
+  //     // Save ID and handle it safely
+  //     String userId = "";
+  //     if (response["id"] != null) {
+  //       userId = response["id"].toString();
+  //       await prefs.setString('user_id', userId);
+  //       print("User ID saved: $userId");
+  //     }
+  //
+  //     if (!mounted) return;
+  //
+  //     // Navigate using the dynamic userId
+  //     Navigator.pushReplacement(
+  //       context,
+  //       MaterialPageRoute(builder: (context) => MyFormsScreen(userId: userId)),
+  //     );
+  //   } else {
+  //     setState(() {
+  //       errorMessage = response["message"] ?? "Login failed. Please try again.";
+  //     });
+  //   }
+  // }
+
   void _login() async {
     final email = emailController.text.trim();
     final password = passwordController.text;
@@ -65,37 +119,25 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       errorMessage = '';
     });
 
-    final response = await apiService.login(email, password);
-    print("This is the API response : $response");
-
-    setState(() => isLoading = false);
-
-
-    if (response["status"] == true) {
-      final prefs = await SharedPreferences.getInstance();
-
-      // Save email
-      await prefs.setString('user_mail', email);
-
-      // Save ID and handle it safely
-      String userId = "";
-      if (response["id"] != null) {
-        userId = response["id"].toString();
-        await prefs.setString('user_id', userId);
-        print("User ID saved: $userId");
-      }
-
+    try {
+      final session = await AuthService.login(email, password);
       if (!mounted) return;
-
-      // Navigate using the dynamic userId
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => MyFormsScreen(userId: userId)),
+        MaterialPageRoute(builder: (_) => buildHome(session)),
+            (route) => false,
       );
-    } else {
-      setState(() {
-        errorMessage = response["message"] ?? "Login failed. Please try again.";
-      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'EMAIL_NOT_VERIFIED') {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)));
+      }
+      setState(() => errorMessage = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => errorMessage = 'Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
@@ -409,7 +451,19 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   ],
                                 ),
                               ),
+
                             ),
+                            TextButton(
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const RegisterTypeScreen()),
+                              ),
+                              child: Text(
+                                "Don't have an account? Create one",
+                                style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                            SizedBox(height: 8),
                           ],
                         ),
                       ),

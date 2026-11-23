@@ -14,6 +14,7 @@ class FormBuilderBloc extends Bloc<FormBuilderEvent, FormBuilderState> {
     on<MoveWidgetEvent>(_onMoveWidget);
     on<ClearWidgetsEvent>(_onClearWidgets);
     on<LoadFormEvent>(_onLoadForm);
+    on<SetWidgetsEvent>((event, emit) => emit(state.copyWith(widgets: event.widgets)));
   }
 
   void _onAddWidget(AddWidgetEvent event, Emitter<FormBuilderState> emit) {
