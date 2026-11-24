@@ -28,6 +28,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: elevation,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
       title: Text(
         title,
         style: GoogleFonts.poppins(
@@ -50,8 +54,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              startColor ?? Colors.indigo.shade400,
-              endColor ?? Colors.indigo.shade700,
+              startColor ?? const Color(0xFF5048D6),
+              endColor ?? const Color(0xFF3730A3),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

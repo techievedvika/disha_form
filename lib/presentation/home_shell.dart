@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../data/models/user_session_model.dart';
-import 'screens/my_forms_screen.dart';
-import 'screens/profile_screen.dart';
 import 'screens/manage_screen.dart';
+import 'screens/my_forms_screen.dart';
 import 'screens/my_submissions_screen.dart';
+import 'screens/profile_screen.dart';
+import 'widgets/app_background.dart';
+import 'widgets/floating_nav_bar.dart';
 
-/// Bottom-navigation home. Phase C adds the "Submissions" and "Manage" tabs here.
+/// Home with the floating bottom bar: Forms, Activity, Profile, Settings.
+/// Settings (the Manage screens) only shows for people who have something to manage.
 class HomeShell extends StatefulWidget {
   final UserSession session;
   const HomeShell({super.key, required this.session});
@@ -19,20 +22,47 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = <({String label, IconData icon, Widget page})>[
-      (label: 'Forms', icon: Icons.description_outlined, page: MyFormsScreen(userId: widget.session.userId)),
-      (label: 'Profile', icon: Icons.person_outline, page: const ProfileScreen()),
+    final tabs = <({NavItem nav, Widget page})>[
+      (
+      nav: const NavItem('Forms', Icons.description_outlined, Icons.description),
+      page: MyFormsScreen(userId: widget.session.userId),
+      ),
+      (
+      nav: const NavItem('Submission', Icons.history, Icons.history),
+      page: const MySubmissionsScreen(),
+      ),
+      (
+      nav: const NavItem('Profile', Icons.person_outline, Icons.person),
+      page: const ProfileScreen(),
+      ),
       if (widget.session.showManageTab)
-        (label: 'Manage', icon: Icons.settings_outlined, page: const ManageScreen()),
-      (label: 'Submissions', icon: Icons.history, page: const MySubmissionsScreen()),
+        (
+        nav: const NavItem('Settings', Icons.settings_outlined, Icons.settings),
+        page: const ManageScreen(),
+        ),
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: tabs.map((t) => t.page).toList()),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: tabs.map((t) => NavigationDestination(icon: Icon(t.icon), label: t.label)).toList(),
+      body: Stack(
+        children: [
+          const AppBackground(),
+          Column(
+            children: [
+              // the tab screens have their own Scaffold: make it see-through so the background shows
+              Expanded(
+                child: Theme(
+                  data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
+                  child: IndexedStack(index: _index, children: tabs.map((t) => t.page).toList()),
+                ),
+              ),
+              FloatingNavBar(
+                items: tabs.map((t) => t.nav).toList(),
+                index: _index,
+                onChanged: (i) => setState(() => _index = i),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

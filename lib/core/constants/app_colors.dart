@@ -9,7 +9,8 @@ class AppColors {
   static final Color primaryBlueLight = Colors.blue.shade300;
 
   // Backgrounds & Gradients
-  static const Color scaffoldBackground = Colors.white;
+  // static const Color scaffoldBackground = Colors.white;
+  static const Color scaffoldBackground = Color(0xFFF6F5FD);
   static final Color surfaceIndigo = Colors.indigo.shade50;
 
   // Gradient Palettes (as seen in Login and Dialogs)
