@@ -81,7 +81,7 @@ class _ResponsesScreenState extends State<ResponsesScreen> {
   Future<void> _open(ResponseItem r) async {
     final changed = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => ResponseDetailScreen(response: r, canEdit: widget.canEdit)),
+      MaterialPageRoute(builder: (_) => ResponseDetailScreen(response: r, canEdit: r.canEdit)),
     );
     if (changed == true) _load();
   }

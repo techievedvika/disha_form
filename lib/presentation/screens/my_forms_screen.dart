@@ -412,8 +412,10 @@ class _MyFormsScreenState extends State<MyFormsScreen> {
   bool _canEdit(FormItem f) => f.isOwner || _s.has(Rights.formEdit);
   bool _canShare(FormItem f) => f.isOwner || _s.has(Rights.formShare);
   bool _canDelete(FormItem f) => f.isOwner || _s.has(Rights.formDelete);
-  bool _canViewResponses(FormItem f) => f.isOwner || _s.has(Rights.responseView);
-  bool _canEditResponses(FormItem f) => f.isOwner || _s.has(Rights.responseEdit);
+  // bool _canViewResponses(FormItem f) => f.isOwner || _s.has(Rights.responseView);
+  // bool _canEditResponses(FormItem f) => f.isOwner || _s.has(Rights.responseEdit);
+  bool _canViewResponses(FormItem f) => f.canViewResponses;
+  bool _canEditResponses(FormItem f) => f.canEditResponses;
 
   void _responses(FormItem f) => Navigator.push(
     context,

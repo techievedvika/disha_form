@@ -9,6 +9,7 @@ class ResponseItem {
   final String? submittedAt;
   final bool edited;
   final Map<String, dynamic> answers; // {widgetId: value}
+  final bool canEdit;
 
   const ResponseItem({
     required this.id,
@@ -20,12 +21,14 @@ class ResponseItem {
     this.userName,
     this.userEmail,
     this.submittedAt,
+    this.canEdit = false,
   });
 
   factory ResponseItem.fromJson(Map<String, dynamic> j, {String? formId, String? formName}) {
     final form = j['form'] is Map ? Map<String, dynamic>.from(j['form']) : <String, dynamic>{};
     final user = j['user'] is Map ? Map<String, dynamic>.from(j['user']) : <String, dynamic>{};
 
+    print('Response item: $j');
     return ResponseItem(
       id: '${j['id']}',
       formId: '${form['id'] ?? formId ?? ''}',
@@ -36,6 +39,7 @@ class ResponseItem {
       submittedAt: j['submitted_at']?.toString(),
       edited: j['edited'] == true,
       answers: j['answers'] is Map ? Map<String, dynamic>.from(j['answers']) : <String, dynamic>{},
+      canEdit: j['can_edit'] == true,
     );
   }
 }

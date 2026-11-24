@@ -20,6 +20,8 @@ class FormItem {
   final int? responseCount; // only for owners / people who may view responses
   final String? createdAt;
   final String? updatedAt;
+  final bool canViewResponses;
+  final bool canEditResponses;
 
   const FormItem({
     required this.id,
@@ -38,6 +40,8 @@ class FormItem {
     this.responseCount,
     this.createdAt,
     this.updatedAt,
+    this.canViewResponses = false,
+    this.canEditResponses = false,
   });
 
   bool get isDraft => publishStatus == 'draft';
@@ -46,6 +50,7 @@ class FormItem {
     final owner = j['owner'] is Map ? Map<String, dynamic>.from(j['owner']) : <String, dynamic>{};
     final freq = j['frequency'] is Map ? Map<String, dynamic>.from(j['frequency']) : null;
 
+    print('Form item: $j');
     return FormItem(
       id: '${j['id']}',
       formName: '${j['form_name'] ?? ''}',
@@ -63,6 +68,8 @@ class FormItem {
       responseCount: j['response_count'] == null ? null : int.tryParse('${j['response_count']}'),
       createdAt: j['created_at']?.toString(),
       updatedAt: j['updated_at']?.toString(),
+      canViewResponses: j['can_view_responses'] == true,
+      canEditResponses: j['can_edit_responses'] == true,
     );
   }
 }
