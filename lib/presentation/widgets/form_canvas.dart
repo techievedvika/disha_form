@@ -5,6 +5,8 @@ import '../../../logic/bloc/form_builder/form_builder_event.dart';
 import '../../../logic/bloc/form_builder/form_builder_state.dart';
 import '../../../data/models/form_widget_model.dart';
 import '../../../core/utils/widget_id_generator.dart';
+import '../../core/utils/text_limits.dart';
+import 'text_length_config.dart';
 
 class FormCanvas extends StatefulWidget {
   const FormCanvas({super.key});
@@ -290,7 +292,7 @@ class _WidgetTileState extends State<_WidgetTile> {
 
   /// Checks if a given widget model type should have configurable options.
   bool _hasOptions(FormWidgetModel model) {
-    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address'].contains(model.type);
+    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address', 'text_field', 'textarea'].contains(model.type);
   }
 
 
@@ -302,6 +304,8 @@ class _WidgetTileState extends State<_WidgetTile> {
     //for date format selection
     final isDatePicker = model.type == 'date_picker';
     final currentFormat = model.meta['dateFormat'] ?? 'dd/MM/yyyy';
+
+    final istextWidget = model.type == 'text_field' || model.type == 'textarea';
 
     //for address
     final isAddress = model.type == 'address';
@@ -593,6 +597,14 @@ class _WidgetTileState extends State<_WidgetTile> {
                                             },
                                           );
                                         }).toList(),
+                                      ),
+                                    ] else if(istextWidget) ...[
+                                      TextLengthConfig(
+                                        id: currentModel.id,
+                                        meta: currentModel.meta,
+                                        onChanged: (m) => formBuilderBloc.add(
+                                          UpdateWidgetEvent(currentModel.id, currentModel.copyWith(meta: m)),
+                                        ),
                                       ),
                                     ] else ...[
                                       buildEditableList("Options", currentOptions, "options"),

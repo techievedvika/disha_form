@@ -12,6 +12,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import '../core/utils/text_limits.dart';
 
 class DynamicFormWidgetFactory {
   static Widget build({
@@ -288,7 +289,13 @@ class DynamicFormWidgetFactory {
             const SizedBox(height: 10),
             TextFormField(
               initialValue: currentValue?.toString(),
-              decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+              // decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+              maxLength: metaInt(meta, 'maxLength'),
+              decoration: InputDecoration(
+                labelText: label,
+                border: const OutlineInputBorder(),
+                helperText: lengthHint(meta),
+              ),
               onChanged: onChanged,
             ),
           ],
@@ -321,7 +328,13 @@ class DynamicFormWidgetFactory {
             TextFormField(
               maxLines: 3,
               initialValue: currentValue?.toString(),
-              decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+              // decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+              maxLength: metaInt(meta, 'maxLength'),
+              decoration: InputDecoration(
+                labelText: label,
+                border: const OutlineInputBorder(),
+                helperText: lengthHint(meta),
+              ),
               onChanged: onChanged,
             ),
           ],

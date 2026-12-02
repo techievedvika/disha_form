@@ -8,6 +8,7 @@ import '../../service/dynamic_form_widget_factory.dart';
 import '../../service/form_service.dart';
 import '../../service/response_service.dart';
 import '../widgets/normal_widgets/custom_appbar.dart';
+import '../../core/utils/text_limits.dart';
 
 /// Edit the answers of a response (owner / response.edit). Pops `true` when saved.
 class ResponseEditScreen extends StatefulWidget {
@@ -78,6 +79,14 @@ class _ResponseEditScreenState extends State<ResponseEditScreen> {
         SnackBar(backgroundColor: Colors.red, content: Text('Please fill the ${_missing.length} required field(s).')),
       );
       return;
+    }
+
+    for (final w in _widgets) {
+      final p = lengthProblem(w.label, w.meta, _values[w.id]);
+      if (p != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: Colors.red, content: Text(p)));
+        return;
+      }
     }
 
     setState(() => _saving = true);
