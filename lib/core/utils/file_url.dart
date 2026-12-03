@@ -1,4 +1,4 @@
-import '../apis/api.dart';
+import '../api/api.dart';
 
 /// Uploaded files are stored on the server as relative paths such as
 /// `form_uploads/12/34/abc.jpg`. These helpers turn them into links.

@@ -21,11 +21,11 @@
 
 
 import 'package:flutter/material.dart';
-import 'auth/login_screen.dart';
 import 'core/constants/app_theme.dart';
-import 'presentation/splash/splash_screen.dart';
-import 'service/api_client.dart';
-import 'service/session_service.dart';
+import 'core/network/api_client.dart';
+import 'core/session/session_service.dart';
+import 'features/auth/screens/login_screen.dart';
+import 'features/splash/splash_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
