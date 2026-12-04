@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../shared/draggable_widget_style.dart';
+import '../draggable_widget_style.dart';
 
 class DraggableNumberField extends StatelessWidget {
   const DraggableNumberField({super.key});

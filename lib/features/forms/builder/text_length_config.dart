@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../core/utils/text_limits.dart';
+import '../../../core/utils/text_limits.dart';
 
 /// "Minimum / Maximum characters" settings for text_field and textarea (used in the Configure sheet).
 class TextLengthConfig extends StatelessWidget {
@@ -8,7 +8,10 @@ class TextLengthConfig extends StatelessWidget {
   final Map<String, dynamic> meta;
   final ValueChanged<Map<String, dynamic>> onChanged;
 
-  const TextLengthConfig({super.key, required this.id, required this.meta, required this.onChanged});
+  /// 'characters' (text) or 'digits' (phone number)
+  final String unit;
+
+  const TextLengthConfig({super.key, required this.id, required this.meta, required this.onChanged, this.unit = 'characters'});
 
   void _set(String key, String text) {
     final next = Map<String, dynamic>.from(meta);
@@ -53,13 +56,13 @@ class TextLengthConfig extends StatelessWidget {
         Row(children: [
           Container(width: 4, height: 20, decoration: BoxDecoration(color: Colors.blue, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 8),
-          const Text('Text length', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(unit == 'digits' ? 'Number length' : 'Text length', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          _field('minLength', 'Minimum characters'),
+          _field('minLength', 'Minimum $unit'),
           const SizedBox(width: 12),
-          _field('maxLength', 'Maximum characters'),
+          _field('maxLength', 'Maximum $unit'),
         ]),
         if (bad)
           Padding(

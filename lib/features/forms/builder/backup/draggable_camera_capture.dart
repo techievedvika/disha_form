@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../shared/draggable_widget_style.dart';
+import '../draggable_widget_style.dart';
 
 class DraggableCameraCapture extends StatelessWidget {
   const DraggableCameraCapture({super.key});

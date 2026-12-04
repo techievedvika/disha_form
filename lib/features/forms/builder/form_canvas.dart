@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/utils/text_limits.dart';
 import '../../../core/utils/widget_id_generator.dart';
-import '../../../core/widgets/text_length_config.dart';
+import 'text_length_config.dart';
 import '../bloc/form_builder_bloc.dart';
 import '../bloc/form_builder_event.dart';
 import '../bloc/form_builder_state.dart';
@@ -291,7 +292,7 @@ class _WidgetTileState extends State<_WidgetTile> {
 
   /// Checks if a given widget model type should have configurable options.
   bool _hasOptions(FormWidgetModel model) {
-    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address', 'text_field', 'textarea'].contains(model.type);
+    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address', 'text_field', 'textarea', 'number_field'].contains(model.type);
   }
 
 
@@ -304,12 +305,13 @@ class _WidgetTileState extends State<_WidgetTile> {
     final isDatePicker = model.type == 'date_picker';
     final currentFormat = model.meta['dateFormat'] ?? 'dd/MM/yyyy';
 
-    final istextWidget = model.type == 'text_field' || model.type == 'textarea';
+    // final istextWidget = model.type == 'text_field' || model.type == 'textarea';
+    final istextWidget = model.type == 'text_field' || model.type == 'textarea' || model.type == 'number_field';
 
     //for address
     final isAddress = model.type == 'address';
-    final List<String> laneName = List<String>.from(model.meta['lane'] ?? ["Address Lane"]);
-    final List<String> addressOptions = ['Country','State', 'City', 'Pincode', 'Block', 'District'];
+    // final List<String> laneName = List<String>.from(model.meta['lane'] ?? ["Address Lane"]);
+    final List<String> addressOptions = ['Country', 'State', 'District', 'City', 'Block', 'Pincode'];
 
     showModalBottomSheet(
       context: parentContext,
@@ -525,54 +527,59 @@ class _WidgetTileState extends State<_WidgetTile> {
                                       buildEditableList("Rows", currentRows, "rows"),
                                       buildEditableList("Columns", currentColumns, "columns"),
                                     ] else if (isAddress) ...[
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Container(
-                                                width: 4,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.blue,
-                                                  borderRadius: BorderRadius.circular(2),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                "Address Lane",
-                                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                                              ),
-                                            ],
-                                          ),
-
-                                          const SizedBox(height: 8),
-
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 16.0),
-                                            child: TextFormField(
-                                              key: ValueKey('${currentModel.id}_lane_0_${laneName[0]}'),
-                                              initialValue: laneName[0],
-                                              decoration: InputDecoration(
-                                                filled: true,
-                                                fillColor: Colors.grey[50],
-                                                border: OutlineInputBorder(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                contentPadding: const EdgeInsets.symmetric(
-                                                  horizontal: 12,
-                                                  vertical: 8,
-                                                ),
-                                              ),
-                                              onChanged: (val) {
-                                                final newLanes = List<String>.from(laneName);
-                                                newLanes[0] = val;
-                                                updateMeta('lane', newLanes);
-                                              },
-                                            ),
-                                          ),
-                                        ],
+                                      // Column(
+                                      //   crossAxisAlignment: CrossAxisAlignment.start,
+                                      //   mainAxisSize: MainAxisSize.min,
+                                      //   children: [
+                                      //     Row(
+                                      //       children: [
+                                      //         Container(
+                                      //           width: 4,
+                                      //           height: 20,
+                                      //           decoration: BoxDecoration(
+                                      //             color: Colors.blue,
+                                      //             borderRadius: BorderRadius.circular(2),
+                                      //           ),
+                                      //         ),
+                                      //         const SizedBox(width: 8),
+                                      //         const Text(
+                                      //           "Address Lane",
+                                      //           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                      //         ),
+                                      //       ],
+                                      //     ),
+                                      //
+                                      //     const SizedBox(height: 8),
+                                      //
+                                      //     Padding(
+                                      //       padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                      //       child: TextFormField(
+                                      //         key: ValueKey('${currentModel.id}_lane_0_${laneName[0]}'),
+                                      //         initialValue: laneName[0],
+                                      //         decoration: InputDecoration(
+                                      //           filled: true,
+                                      //           fillColor: Colors.grey[50],
+                                      //           border: OutlineInputBorder(
+                                      //             borderRadius: BorderRadius.circular(8),
+                                      //           ),
+                                      //           contentPadding: const EdgeInsets.symmetric(
+                                      //             horizontal: 12,
+                                      //             vertical: 8,
+                                      //           ),
+                                      //         ),
+                                      //         onChanged: (val) {
+                                      //           final newLanes = List<String>.from(laneName);
+                                      //           newLanes[0] = val;
+                                      //           updateMeta('lane', newLanes);
+                                      //         },
+                                      //       ),
+                                      //     ),
+                                      //   ],
+                                      // ),
+                                      buildEditableList(
+                                        "Address Line",
+                                        List<String>.from(currentModel.meta['lane'] as List? ?? ['Address Line 1']),
+                                        'lane',
                                       ),
                                       const SizedBox(height: 20),
                                       const Divider(),
@@ -582,16 +589,16 @@ class _WidgetTileState extends State<_WidgetTile> {
                                         spacing: 8,
                                         runSpacing: 8,
                                         children: addressOptions.map((field) {
-                                          final List<String> enabled = List<String>.from(currentModel.meta['address_fields'] ?? []);
+                                          final List<String> enabled = List<String>.from(currentModel.meta['address_fields'] ?? addressOptions);
                                           final isSelected = enabled.contains(field);
                                           return FilterChip(
                                             padding: EdgeInsets.all(8),
                                             label: Text(field),
                                             selected: isSelected,
                                             onSelected: (val) {
-                                              final newList = [...enabled];
-                                              if (val) newList.add(field);
-                                              else newList.remove(field);
+                                              final newList = addressOptions
+                                                  .where((o) => o == field ? val : enabled.contains(o))
+                                                  .toList();
                                               updateMeta('address_fields', newList);
                                             },
                                           );
@@ -601,6 +608,7 @@ class _WidgetTileState extends State<_WidgetTile> {
                                       TextLengthConfig(
                                         id: currentModel.id,
                                         meta: currentModel.meta,
+                                        unit: lengthUnit(currentModel.type),
                                         onChanged: (m) => formBuilderBloc.add(
                                           UpdateWidgetEvent(currentModel.id, currentModel.copyWith(meta: m)),
                                         ),

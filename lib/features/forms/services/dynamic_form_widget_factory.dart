@@ -256,8 +256,13 @@ class DynamicFormWidgetFactory {
             const SizedBox(height: 10),
             TextFormField(
               keyboardType: TextInputType.number,
+              maxLength: metaInt(meta, 'maxLength') ?? 10,
               initialValue: currentValue?.toString(),
-              decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: label,
+                border: const OutlineInputBorder(),
+                helperText: lengthHint(meta, unit: 'digits'),
+              ),
               onChanged: onChanged,
             ),
           ],

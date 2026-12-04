@@ -1,6 +1,6 @@
 // lib/presentation/widgets/draggable_widgets/draggable_textarea.dart
 import 'package:flutter/material.dart';
-import '../shared/draggable_widget_style.dart';
+import '../draggable_widget_style.dart';
 
 class DraggableTextArea extends StatelessWidget {
   const DraggableTextArea({super.key});

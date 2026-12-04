@@ -1,6 +1,6 @@
 // lib/presentation/widgets/draggable_widgets/draggable_select.dart
 import 'package:flutter/material.dart';
-import '../shared/draggable_widget_style.dart';
+import '../draggable_widget_style.dart';
 
 class DraggableSelect extends StatelessWidget {
   const DraggableSelect({super.key});

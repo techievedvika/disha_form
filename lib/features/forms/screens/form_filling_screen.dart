@@ -86,7 +86,7 @@ class _FormFillingScreenState extends State<FormFillingScreen> {
     }
 
     for (final w in _widgets) {
-      final p = lengthProblem(w.label, w.meta, _values[w.id]);
+      final p = lengthProblem(w.label, w.meta, _values[w.id], unit: lengthUnit(w.type));
       if (p != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: Colors.red, content: Text(p)));
         return;

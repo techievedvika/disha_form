@@ -1,6 +1,6 @@
 // lib/presentation/widgets/draggable_widgets/draggable_checkbox_group.dart
 import 'package:flutter/material.dart';
-import '../shared/draggable_widget_style.dart';
+import '../draggable_widget_style.dart';
 
 class DraggableCheckboxGroup extends StatelessWidget {
   const DraggableCheckboxGroup({super.key});
