@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/utils/text_limits.dart';
+import '../builder/widgets/form_file_picker.dart';
 
 class DynamicFormWidgetFactory {
   static Widget build({
@@ -543,78 +544,14 @@ class DynamicFormWidgetFactory {
 
 
       case 'file_picker':
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: label,
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                    //if(field['require'])
-                    const TextSpan(
-                      text: ' *',
-                      style: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
 
-            // Show status based on currentValue
-            Text(
-              currentValue != null ? 'File Selected!' : 'No File Selected!',
-              style: GoogleFonts.poppins(color: currentValue != null ? Colors.green : Colors.grey),
-            ),
-
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.camera_alt, size: 18),
-                  label: const Text('Scan'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  onPressed: () async {
-                    final ImagePicker picker = ImagePicker();
-                    final XFile? image = await picker.pickImage(source: ImageSource.camera);
-                    if (image != null) {
-                      onChanged(File(image.path)); // Send file back to screen
-                    }
-                  },
-                ),
-                const SizedBox(width: 10),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.file_copy, size: 18),
-                  label: const Text('File'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  onPressed: () async {
-                    final result = await FilePicker.platform.pickFiles(
-                      type: FileType.image,
-                      allowMultiple: false,
-                    );
-                    if (result != null && result.files.single.path != null) {
-                      onChanged(File(result.files.single.path!)); // Send file back to screen
-                    }
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ],
+      case 'file_picker':
+        return FormFilePicker(
+          key: ValueKey(field['id']),
+          label: label,
+          meta: meta,
+          currentValue: currentValue,
+          onChanged: onChanged,
         );
 
 

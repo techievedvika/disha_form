@@ -117,13 +117,24 @@ class FormService {
   }
 
   /// uploads one file for a file widget; returns the path to send as the answer
-  static Future<String> uploadFile(String formId, File file) async {
+  static Future<String> uploadFile(
+      String formId,
+      File file, {
+        required String widgetId,
+        String? responseId,
+      }) async {
     final res = await ApiClient.upload(
       'uploads',
       fileField: 'file',
       file: file,
-      fields: {'form_id': formId},
+      fields: {
+        'form_id': formId,
+        'widget_id': widgetId,
+        if (responseId != null)
+          'response_id': responseId,
+      },
     );
+
     return '${res['data']['path']}';
   }
 

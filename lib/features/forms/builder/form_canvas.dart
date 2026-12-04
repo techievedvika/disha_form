@@ -292,7 +292,7 @@ class _WidgetTileState extends State<_WidgetTile> {
 
   /// Checks if a given widget model type should have configurable options.
   bool _hasOptions(FormWidgetModel model) {
-    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address', 'text_field', 'textarea', 'number_field'].contains(model.type);
+    return ['dropdown', 'radio', 'checkbox', 'matrix', 'date_picker', 'address', 'text_field', 'textarea', 'number_field', 'file_picker',].contains(model.type);
   }
 
 
@@ -307,6 +307,19 @@ class _WidgetTileState extends State<_WidgetTile> {
 
     // final istextWidget = model.type == 'text_field' || model.type == 'textarea';
     final istextWidget = model.type == 'text_field' || model.type == 'textarea' || model.type == 'number_field';
+
+    final isFilePicker = model.type == 'file_picker';
+    const Map<String, List<String>> fileTypeOptions = {
+      'Image': ['jpg', 'jpeg', 'png', 'webp', 'heic', 'gif'],
+      'PDF': ['pdf'],
+      'Word': ['doc', 'docx'],
+      'Excel': ['xls', 'xlsx'],
+      'Text': ['txt'],
+      'CSV': ['csv'],
+      'ZIP': ['zip'],
+      'Video': ['mp4', 'mov', 'avi', 'mkv'],
+      'Audio': ['mp3', 'wav', 'aac', 'm4a'],
+    };
 
     //for address
     final isAddress = model.type == 'address';
@@ -334,6 +347,27 @@ class _WidgetTileState extends State<_WidgetTile> {
                     builder: (context, state) {
                       // Find the current version of the model from the state
                       final currentModel = state.widgets.firstWhere((w) => w.id == model.id, orElse: () => model);
+
+                      //for File Picker
+                      final bool allowAllFileTypes =
+                          currentModel.meta['allowAllFileTypes'] ?? true;
+
+                      final bool allowMultiple =
+                          currentModel.meta['allowMultiple'] ?? false;
+
+                      final List<String> allowedExtensions = List<String>.from(
+                        currentModel.meta['allowedExtensions'] ?? [],
+                      );
+
+                      final int maxFiles =
+                          int.tryParse(
+                            '${currentModel.meta['maxFiles'] ?? 5}',
+                          ) ?? 5;
+
+                      final int maxFileSizeMB =
+                          int.tryParse(
+                            '${currentModel.meta['maxFileSizeMB'] ?? 10}',
+                          ) ?? 10;
 
                       final isMatrix = currentModel.type == 'matrix';
                       final List<String> currentRows = List<String>.from(currentModel.meta['rows'] as List? ?? ['Row 1']);
@@ -369,7 +403,7 @@ class _WidgetTileState extends State<_WidgetTile> {
                                       updateMeta(metaKey, newList);
                                     },
                                     icon: const Icon(Icons.add, size: 18),
-                                    label: Text("Add $title"),
+                                    label: Text("Add"),
                                   )
                                 ],
                               ),
@@ -589,7 +623,7 @@ class _WidgetTileState extends State<_WidgetTile> {
                                         spacing: 8,
                                         runSpacing: 8,
                                         children: addressOptions.map((field) {
-                                          final List<String> enabled = List<String>.from(currentModel.meta['address_fields'] ?? addressOptions);
+                                          final List<String> enabled = List<String>.from(currentModel.meta['address_fields'] ?? []);
                                           final isSelected = enabled.contains(field);
                                           return FilterChip(
                                             padding: EdgeInsets.all(8),
@@ -604,6 +638,167 @@ class _WidgetTileState extends State<_WidgetTile> {
                                           );
                                         }).toList(),
                                       ),
+                                    ] else if (isFilePicker) ...[
+                                      const Text(
+                                        'Allowed File Types',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 8),
+
+                                      SwitchListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        title: const Text('Allow all file types'),
+                                        subtitle: const Text(
+                                          'Allow users to select any file type',
+                                        ),
+                                        value: allowAllFileTypes,
+                                        onChanged: (value) {
+                                          updateMeta('allowAllFileTypes', value);
+                                        },
+                                      ),
+
+                                      if (!allowAllFileTypes) ...[
+                                        const SizedBox(height: 8),
+
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: fileTypeOptions.entries.map((entry) {
+                                            final isSelected = entry.value.every(
+                                              allowedExtensions.contains,
+                                            );
+
+                                            return FilterChip(
+                                              label: Text(entry.key),
+                                              selected: isSelected,
+                                              onSelected: (selected) {
+                                                final extensions = <String>{
+                                                  ...allowedExtensions,
+                                                };
+
+                                                if (selected) {
+                                                  extensions.addAll(entry.value);
+                                                } else {
+                                                  extensions.removeAll(entry.value);
+                                                }
+
+                                                updateMeta(
+                                                  'allowedExtensions',
+                                                  extensions.toList(),
+                                                );
+                                              },
+                                            );
+                                          }).toList(),
+                                        ),
+
+                                        if (allowedExtensions.isEmpty)
+                                          const Padding(
+                                            padding: EdgeInsets.only(top: 8),
+                                            child: Text(
+                                              'Please select at least one file type.',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+
+                                      const SizedBox(height: 16),
+                                      const Divider(),
+
+                                      SwitchListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        title: const Text(
+                                          'Allow multiple files',
+                                          style: TextStyle(fontWeight: FontWeight.w600),
+                                        ),
+                                        subtitle: const Text(
+                                          'Allow users to attach multiple files',
+                                        ),
+                                        value: allowMultiple,
+                                        onChanged: (value) {
+                                          updateMeta('allowMultiple', value);
+                                        },
+                                      ),
+
+                                      if (allowMultiple) ...[
+                                        const SizedBox(height: 12),
+
+                                        DropdownButtonFormField<int>(
+                                          initialValue: maxFiles,
+                                          decoration: InputDecoration(
+                                            labelText: 'Maximum number of files',
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                          items: List.generate(20, (index) => index + 1)
+                                              .map(
+                                                (count) => DropdownMenuItem<int>(
+                                              value: count,
+                                              child: Text('$count files'),
+                                            ),
+                                          )
+                                              .toList(),
+                                          onChanged: (value) {
+                                            if (value != null) {
+                                              updateMeta('maxFiles', value);
+                                            }
+                                          },
+                                        ),
+                                      ],
+
+                                      const SizedBox(height: 16),
+                                      const Divider(),
+
+                                      const Text(
+                                        'Maximum File Size',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 12),
+
+                                      DropdownButtonFormField<int>(
+                                        initialValue: maxFileSizeMB,
+                                        decoration: InputDecoration(
+                                          labelText: 'Maximum size per file',
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                        items: [1, 2, 5, 10, 15, 20, 25, 50, 100]
+                                            .map(
+                                              (size) => DropdownMenuItem<int>(
+                                            value: size,
+                                            child: Text('$size MB'),
+                                          ),
+                                        )
+                                            .toList(),
+                                        onChanged: (value) {
+                                          if (value != null) {
+                                            updateMeta('maxFileSizeMB', value);
+                                          }
+                                        },
+                                      ),
+
+                                      const SizedBox(height: 8),
+
+                                      const Text(
+                                        'Size limit applies to each individual file.',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+
                                     ] else if(istextWidget) ...[
                                       TextLengthConfig(
                                         id: currentModel.id,

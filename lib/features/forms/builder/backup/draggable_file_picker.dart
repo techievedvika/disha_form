@@ -11,10 +11,22 @@ class DraggableFilePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     // This is the data that will be dropped on the canvas.
     // The 'type' MUST match the case in form_canvas.dart.
+    // const Map<String, dynamic> widgetData = {
+    //   'type': 'file_picker',
+    //   'label': 'File Picker',
+    //   'meta': {'required' : false,} // No meta data for this widget type'
+    // };
     const Map<String, dynamic> widgetData = {
       'type': 'file_picker',
       'label': 'File Picker',
-      'meta': {'required' : false,} // No meta data for this widget type'
+      'meta': {
+        'required': false,
+        'allowAllFileTypes': true,
+        'allowedExtensions': <String>[],
+        'allowMultiple': false,
+        'maxFiles': 5,
+        'maxFileSizeMB': 10,
+      },
     };
 
     const String widgetLabel = 'File Picker';

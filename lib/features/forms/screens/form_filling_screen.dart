@@ -101,7 +101,26 @@ class _FormFillingScreenState extends State<FormFillingScreen> {
       for (final w in _widgets) {
         var v = _values[w.id];
         if (v is File) {
-          v = await FormService.uploadFile(widget.formId, v);
+          v = await FormService.uploadFile(widget.formId, v, widgetId : w.id);
+        } else if (w.type == 'file_picker' && v is List) {
+          final uploadedPaths = <String>[];
+
+          for (final attachment in v) {
+            if (attachment is File) {
+              final path = await FormService.uploadFile(
+                widget.formId,
+                attachment,
+                widgetId: w.id,
+              );
+
+              uploadedPaths.add(path);
+            } else if (attachment is String &&
+                attachment.trim().isNotEmpty) {
+              uploadedPaths.add(attachment);
+            }
+          }
+
+          v = uploadedPaths;
         } else if (v is DateTime) {
           v = v.toIso8601String().substring(0, 10);
         }

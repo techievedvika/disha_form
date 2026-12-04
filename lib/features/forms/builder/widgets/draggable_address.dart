@@ -15,7 +15,12 @@ class DraggableAddress extends StatelessWidget {
         'lane': [
           'Address Lane 1'
         ],
-        'address_fields': [],
+        'address_fields': [
+          'Country',
+          'State',
+          'District',
+          'Block',
+        ],
       },
     };
 
